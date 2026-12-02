@@ -1,0 +1,142 @@
+
+
+//Obtaining the html elements
+let bitContainer = document.getElementsByClassName("bit");
+const deciamlArea = document.getElementById("decimal");
+const scoreEle = document.getElementById("score");
+const startEle = document.getElementById("start");
+const endEle = document.getElementById("end");
+const submitEle = document.getElementById("submit");
+const highscoreEle = document.getElementById("hs");
+const errorEle = document.getElementById("myError");
+
+
+//Variale initialization
+const maxErrors = 5;
+const bitValues = [128, 64, 32, 16, 8, 4, 2, 1];
+
+
+let currentDeciaml = 0;
+let highscore = 0;
+let score = 0;
+let currentError = 0;
+
+let isOn = false;
+
+//Startup Functions
+setUpDisplay();
+setUpBitArray();
+
+//Set up the html elements 
+function setUpDisplay() {
+    scoreEle.innerHTML = "Score: " + score;
+    errorEle.innerHTML = "Errors: " + currentError;
+    endEle.style.visibility = "hidden";
+    submitEle.style.visibility = "hidden";
+    deciamlArea.style.visibility = "hidden";
+
+}
+
+//For every bit, add validate input for change (limit to 0 and 1)
+function setUpBitArray() {
+    for (let i = 0; i < bitContainer.length; i++) {
+        bitContainer[i].addEventListener("input", () => {
+            validateInput(event.currentTarget);
+        });
+    }
+    
+}
+
+//Reset the bits back to 0
+function resetBits() {
+    for (let i = 0; i < bitContainer.length; i++) {        
+        bitContainer[i].value = 0;
+    }
+}
+
+
+//Creates random deciaml from 0 - 255
+function createRandomDecimal() {
+    let randomInt = Math.floor((Math.random() * 256));
+    deciamlArea.innerHTML = randomInt;
+    currentDeciaml = randomInt;
+}
+
+//Does a check to see if the byte represents the decimal
+function findDecimal() {
+    let userInputTotal = 0;
+
+    for (let i = 0; i < bitContainer.length; i++) {
+        userInputTotal += parseInt(bitContainer[i].value) * bitValues[i];
+    }
+    
+    if (userInputTotal == currentDeciaml) {
+        
+        score++;
+        
+        if (score > highscore) {
+            highscore = score;
+            highscoreEle.innerHTML = "High Score: " + score;
+        }
+        
+        scoreEle.innerHTML = "Score: " + score;
+        resetBits();
+        createRandomDecimal();
+    }
+    else {
+        currentError++;
+        errorEle.innerHTML = "Errors: " + currentError;
+
+        if (currentError >= maxErrors) {
+            score = 0;
+            endGame();
+        }
+        
+        scoreEle.innerHTML = "Score: " + score;
+        resetBits();
+        createRandomDecimal();
+        
+    }
+}
+
+
+
+//Make sure bit stays 0 or 1
+function validateInput(bit){
+    let bitValue = bit.value;
+    
+    if (bitValue > 1){
+        bit.value = 1;
+    }
+    else if (bitValue < 0) {
+        bit.value = 0;
+    }
+}
+
+
+
+//Start the game
+function startGame() {
+    isOn = true;
+    resetBits();
+    createRandomDecimal();
+    startEle.style.visibility = "hidden";
+    endEle.style.visibility = "visible";
+    submitEle.style.visibility = "visible";
+    deciamlArea.style.visibility = "visible";
+
+
+}
+
+//Stops the game, resets everything to how it started
+function endGame() {
+    isOn = false;
+    resetBits();
+    currentError = 0;
+    
+    score = 0;
+    
+    setUpDisplay();
+    startEle.style.visibility = "visible";
+
+}
