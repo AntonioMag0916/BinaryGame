@@ -27,6 +27,7 @@ let isOn = false;
 setUpDisplay();
 setUpBitArray();
 
+
 //Set up the html elements 
 function setUpDisplay() {
     scoreEle.innerHTML = "Score: " + score;
@@ -40,8 +41,8 @@ function setUpDisplay() {
 //For every bit, add validate input for change (limit to 0 and 1)
 function setUpBitArray() {
     for (let i = 0; i < bitContainer.length; i++) {
-        bitContainer[i].addEventListener("input", () => {
-            validateInput(event.currentTarget);
+        bitContainer[i].addEventListener("click", () => {
+            flipBit(event.currentTarget);
         });
     }
     
@@ -50,7 +51,8 @@ function setUpBitArray() {
 //Reset the bits back to 0
 function resetBits() {
     for (let i = 0; i < bitContainer.length; i++) {        
-        bitContainer[i].value = 0;
+        bitContainer[i].innerHTML = "0";
+        bitContainer[i].classList.replace('oneBit', 'zeroBit');
     }
 }
 
@@ -67,7 +69,7 @@ function findDecimal() {
     let userInputTotal = 0;
 
     for (let i = 0; i < bitContainer.length; i++) {
-        userInputTotal += parseInt(bitContainer[i].value) * bitValues[i];
+        userInputTotal += parseInt(bitContainer[i].innerHTML) * bitValues[i];
     }
     
     if (userInputTotal == currentDeciaml) {
@@ -99,18 +101,42 @@ function findDecimal() {
     }
 }
 
+//
+function flipBit(bit){
+    let bitValue = parseInt(bit.innerHTML);
+
+
+    switch (bitValue) {
+        case 0:
+            bit.innerHTML = "1";
+            bit.classList.replace('zeroBit', 'oneBit');
+            break;
+        case 1:
+            bit.innerHTML = "0";
+            bit.classList.replace('oneBit', 'zeroBit');
+            break;
+        default:
+            bit.innerHTML = "0";
+            bit.classList.replace('oneBit', 'zeroBit');
+    }
+
+    //Maybe not needed?
+    validateInput(bitValue);
+
+}
 
 
 //Make sure bit stays 0 or 1
-function validateInput(bit){
-    let bitValue = bit.value;
-    
+function validateInput(bitValue){
+
     if (bitValue > 1){
-        bit.value = 1;
+        bit.innerHTML = "1";
     }
     else if (bitValue < 0) {
-        bit.value = 0;
+        bit.innerHTML = "0";
     }
+
+
 }
 
 
