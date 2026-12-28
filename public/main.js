@@ -101,10 +101,9 @@ function findDecimal() {
     }
 }
 
-//
+//Toggles between 0 and 1 for the current bit
 function flipBit(bit){
     let bitValue = parseInt(bit.innerHTML);
-
 
     switch (bitValue) {
         case 0:
@@ -136,9 +135,7 @@ function validateInput(bitValue){
         bit.innerHTML = "0";
     }
 
-
 }
-
 
 
 //Start the game
@@ -150,8 +147,6 @@ function startGame() {
     endEle.style.visibility = "visible";
     submitEle.style.visibility = "visible";
     deciamlArea.style.visibility = "visible";
-
-
 }
 
 //Stops the game, resets everything to how it started
@@ -159,10 +154,7 @@ function endGame() {
     isOn = false;
     resetBits();
     currentError = 0;
-    
     score = 0;
-    
     setUpDisplay();
     startEle.style.visibility = "visible";
-
 }
