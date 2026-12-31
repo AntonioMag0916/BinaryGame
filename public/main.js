@@ -17,7 +17,10 @@ const bitValues = [128, 64, 32, 16, 8, 4, 2, 1];
 
 
 let currentDeciaml = 0;
-let highscore = 0;
+
+const maxHighScore = 999;
+let highscore = toValidHighScore(getCookie("highscore"));
+console.log(highscore);
 let score = 0;
 let currentError = 0;
 
@@ -30,8 +33,9 @@ setUpBitArray();
 
 //Set up the html elements 
 function setUpDisplay() {
-    scoreEle.innerHTML = "Score: " + score;
-    errorEle.innerHTML = "Errors: " + currentError;
+    scoreEle.innerText = "Score: " + score;
+    highscoreEle.innerText = "High Score " + highscore;
+    errorEle.innerText = "Errors: " + currentError;
     endEle.style.visibility = "hidden";
     submitEle.style.visibility = "hidden";
     deciamlArea.style.visibility = "hidden";
@@ -51,7 +55,7 @@ function setUpBitArray() {
 //Reset the bits back to 0
 function resetBits() {
     for (let i = 0; i < bitContainer.length; i++) {        
-        bitContainer[i].innerHTML = "0";
+        bitContainer[i].innerText = "0";
         bitContainer[i].classList.replace('oneBit', 'zeroBit');
     }
 }
@@ -60,7 +64,7 @@ function resetBits() {
 //Creates random deciaml from 0 - 255
 function createRandomDecimal() {
     let randomInt = Math.floor((Math.random() * 256));
-    deciamlArea.innerHTML = randomInt;
+    deciamlArea.innerText = randomInt;
     currentDeciaml = randomInt;
 }
 
@@ -69,32 +73,37 @@ function findDecimal() {
     let userInputTotal = 0;
 
     for (let i = 0; i < bitContainer.length; i++) {
-        userInputTotal += parseInt(bitContainer[i].innerHTML) * bitValues[i];
+        userInputTotal += parseInt(bitContainer[i].innerText) * bitValues[i];
     }
     
     if (userInputTotal == currentDeciaml) {
         
         score++;
-        
-        if (score > highscore) {
+
+        //Sets a new highscore if its not greater than the max
+        if (score < maxHighScore && score <= maxHighScore) {
+           
             highscore = score;
-            highscoreEle.innerHTML = "High Score: " + score;
+            highscoreEle.innerText = "High Score: " + score;
+            setCookie("highscore", highscore, 7);
         }
+
         
-        scoreEle.innerHTML = "Score: " + score;
+        
+        scoreEle.innerText = "Score: " + score;
         resetBits();
         createRandomDecimal();
     }
     else {
         currentError++;
-        errorEle.innerHTML = "Errors: " + currentError;
+        errorEle.innerText = "Errors: " + currentError;
 
         if (currentError >= maxErrors) {
             score = 0;
             endGame();
         }
         
-        scoreEle.innerHTML = "Score: " + score;
+        scoreEle.innerText = "Score: " + score;
         resetBits();
         createRandomDecimal();
         
@@ -103,40 +112,23 @@ function findDecimal() {
 
 //Toggles between 0 and 1 for the current bit
 function flipBit(bit){
-    let bitValue = parseInt(bit.innerHTML);
+    let bitValue = parseInt(bit.innerText);
 
     switch (bitValue) {
         case 0:
-            bit.innerHTML = "1";
+            bit.innerText = "1";
             bit.classList.replace('zeroBit', 'oneBit');
             break;
         case 1:
-            bit.innerHTML = "0";
+            bit.innerText = "0";
             bit.classList.replace('oneBit', 'zeroBit');
             break;
         default:
-            bit.innerHTML = "0";
+            bit.innerText = "0";
             bit.classList.replace('oneBit', 'zeroBit');
     }
 
-    //Maybe not needed?
-    validateInput(bitValue);
-
 }
-
-
-//Make sure bit stays 0 or 1
-function validateInput(bitValue){
-
-    if (bitValue > 1){
-        bit.innerHTML = "1";
-    }
-    else if (bitValue < 0) {
-        bit.innerHTML = "0";
-    }
-
-}
-
 
 //Start the game
 function startGame() {
@@ -157,4 +149,65 @@ function endGame() {
     score = 0;
     setUpDisplay();
     startEle.style.visibility = "visible";
+    
+}
+
+
+
+
+
+function setCookie(name, value, days) {
+    
+    let expires = "";
+
+    //This checks if days is not null or real, kinda neat
+    if (days) {
+        const date = new Date();
+        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+
+        expires = "; expires=" + date.toUTCString();
+    }
+
+    document.cookie = name + "=" + value + expires + "; path=/; Secure;";
+}
+
+function getCookie(cname) {
+    let name = cname + "=";
+
+    let cookie = document.cookie;
+
+    let ca = cookie.split(';')
+    
+
+    for (let i = 0; i < ca.length; i++) {
+        let c = ca[i];
+        
+        while (c.charAt(0) == ' ') {
+            c = c.substring(1);
+            
+        }
+        
+        if (c.indexOf(name) == 0) {
+            return c.substring(name.length, c.length);
+        }
+        
+    }
+    return "";
+}
+
+//Checks if the current argument is a valid whole number
+function toValidHighScore(value) {
+    
+    //if not a number, any part of the cookie, turn it to NaN
+    let newValue = Number(value);
+    
+    
+    //Checks for NaN using isInteger and checks if its negative, make it positive
+    if (!Number.isInteger(newValue)  || newValue < 0 || newValue > maxHighScore) {
+        setCookie("highscore", 0, 7);
+        return 0;
+    }
+    else {
+        return newValue;
+    }
 }
