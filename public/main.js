@@ -85,7 +85,7 @@ function findDecimal() {
            
             highscore = score;
             highscoreEle.innerText = "High Score: " + score;
-            setCookie("highscore", highscore, 7);
+            setCookie("highscore", highscore, 30);
         }
 
         
@@ -152,10 +152,6 @@ function endGame() {
     
 }
 
-
-
-
-
 function setCookie(name, value, days) {
     
     let expires = "";
@@ -178,7 +174,6 @@ function getCookie(cname) {
 
     let ca = cookie.split(';')
     
-
     for (let i = 0; i < ca.length; i++) {
         let c = ca[i];
         
@@ -201,10 +196,9 @@ function toValidHighScore(value) {
     //if not a number, any part of the cookie, turn it to NaN
     let newValue = Number(value);
     
-    
     //Checks for NaN using isInteger and checks if its negative, make it positive
     if (!Number.isInteger(newValue)  || newValue < 0 || newValue > maxHighScore) {
-        setCookie("highscore", 0, 7);
+        setCookie("highscore", 0, 30);
         return 0;
     }
     else {
